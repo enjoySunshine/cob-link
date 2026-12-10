@@ -18,9 +18,9 @@ test('nul', async function (t) {
   )
 
   await t.test(
-    'should replace NUL in a character reference',
+    'should keep a NUL character reference literal',
     async function () {
-      assert.equal(micromark('&#0;'), '<p>�</p>')
+      assert.equal(micromark('&#0;'), '<p>&amp;#0;</p>')
     }
   )
 

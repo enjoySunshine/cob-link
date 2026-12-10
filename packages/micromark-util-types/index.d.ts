@@ -1074,6 +1074,12 @@ export interface CompileData {
   characterReferenceType?: string | undefined
 
   /**
+   * Raw source of the current numeric character reference marker (`#` or
+   * `x`/`X`), used to preserve the exact notation when emitting it literally.
+   */
+  characterReferenceMarkerSource?: string | undefined
+
+  /**
    * Collected definitions.
    */
   definitions: Record<string, Definition>

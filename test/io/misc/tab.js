@@ -189,9 +189,9 @@ test('tabs', async function (t) {
     })
 
     await t.test(
-      'should support character reference resolving to a tab',
+      'should keep a character reference that resolves to a tab literal',
       async function () {
-        assert.equal(micromark('&#9;'), '<p>\t</p>')
+        assert.equal(micromark('&#9;'), '<p>&amp;#9;</p>')
       }
     )
 

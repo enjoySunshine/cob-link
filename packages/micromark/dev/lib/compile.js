@@ -1106,6 +1106,7 @@ export function compile(options) {
    */
   function onexitcharacterreferencemarker(token) {
     setData('characterReferenceType', token.type)
+    setData('characterReferenceMarkerSource', this.sliceSerialize(token))
   }
 
   /**
@@ -1114,21 +1115,42 @@ export function compile(options) {
    */
   function onexitcharacterreferencevalue(token) {
     const value = this.sliceSerialize(token)
-    const decoded = getData('characterReferenceType')
-      ? decodeNumericCharacterReference(
-          value,
-          getData('characterReferenceType') ===
-            types.characterReferenceMarkerNumeric
-            ? constants.numericBaseDecimal
-            : constants.numericBaseHexadecimal
-        )
-      : decodeNamedCharacterReference(value)
+    const referenceType = getData('characterReferenceType')
 
-    // `decodeNamedCharacterReference` can return `false` for invalid named
-    // character references,
-    // but everything we’ve tokenized is valid.
-    raw(encode(/** @type {string} */ (decoded)))
+    // In normal text flow (not inside a destination or title buffer, where
+    // `ignoreEncode` is set), numeric character references (`&#65;`,
+    // `&#x41;`) are kept as literal source in the output: encode the leading
+    // ampersand so the rendered page shows the reference notation itself
+    // instead of the decoded character (such as `A` for `&#65;`).
+    if (referenceType && !getData('ignoreEncode')) {
+      raw(
+        encode(
+          '&#' +
+            (referenceType === types.characterReferenceMarkerHexadecimal
+              ? getData('characterReferenceMarkerSource')
+              : '') +
+            value +
+            ';'
+        )
+      )
+    } else {
+      const decoded = referenceType
+        ? decodeNumericCharacterReference(
+            value,
+            referenceType === types.characterReferenceMarkerNumeric
+              ? constants.numericBaseDecimal
+              : constants.numericBaseHexadecimal
+          )
+        : decodeNamedCharacterReference(value)
+
+      // `decodeNamedCharacterReference` can return `false` for invalid named
+      // character references,
+      // but everything we’ve tokenized is valid.
+      raw(encode(/** @type {string} */ (decoded)))
+    }
+
     setData('characterReferenceType')
+    setData('characterReferenceMarkerSource')
   }
 
   /**

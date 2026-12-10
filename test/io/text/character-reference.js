@@ -17,22 +17,34 @@ test('character-reference', async function (t) {
   })
 
   await t.test(
-    'should support decimal character references',
+    'should keep decimal character references as literal source',
     async function () {
-      assert.equal(micromark('&#35; &#1234; &#992; &#0;'), '<p># Ӓ Ϡ �</p>')
+      // Numeric references in text are emitted with the leading ampersand
+      // encoded (`&amp;#65;`), so the page shows the notation itself rather
+      // than the decoded character.
+      assert.equal(
+        micromark('&#35; &#1234; &#992; &#0;'),
+        '<p>&amp;#35; &amp;#1234; &amp;#992; &amp;#0;</p>'
+      )
     }
   )
 
   await t.test(
-    'should support hexadecimal character references',
+    'should keep hexadecimal character references as literal source',
     async function () {
-      assert.equal(micromark('&#X22; &#XD06; &#xcab;'), '<p>&quot; ആ ಫ</p>')
+      assert.equal(
+        micromark('&#X22; &#XD06; &#xcab;'),
+        '<p>&amp;#X22; &amp;#XD06; &amp;#xcab;</p>'
+      )
     }
   )
 
-  await t.test('should support astral character references', async function () {
-    assert.equal(micromark('片&#xE0103;'), '<p>片\u{E0103}</p>')
-  })
+  await t.test(
+    'should keep an astral numeric character reference literal',
+    async function () {
+      assert.equal(micromark('片&#xE0103;'), '<p>片&amp;#xE0103;</p>')
+    }
+  )
 
   await t.test(
     'should not support other things that look like character references',
@@ -135,7 +147,7 @@ test('character-reference', async function (t) {
     async function () {
       assert.equal(
         micromark('&#42;foo&#42;\n*foo*'),
-        '<p>*foo*\n<em>foo</em></p>'
+        '<p>&amp;#42;foo&amp;#42;\n<em>foo</em></p>'
       )
     }
   )
@@ -145,7 +157,7 @@ test('character-reference', async function (t) {
     async function () {
       assert.equal(
         micromark('&#42; foo\n\n* foo'),
-        '<p>* foo</p>\n<ul>\n<li>foo</li>\n</ul>'
+        '<p>&amp;#42; foo</p>\n<ul>\n<li>foo</li>\n</ul>'
       )
     }
   )
@@ -163,14 +175,17 @@ test('character-reference', async function (t) {
   await t.test(
     'should not support character references as whitespace (1)',
     async function () {
-      assert.equal(micromark('foo&#10;&#10;bar'), '<p>foo\n\nbar</p>')
+      assert.equal(
+        micromark('foo&#10;&#10;bar'),
+        '<p>foo&amp;#10;&amp;#10;bar</p>'
+      )
     }
   )
 
   await t.test(
     'should not support character references as whitespace (2)',
     async function () {
-      assert.equal(micromark('&#9;foo'), '<p>\tfoo</p>')
+      assert.equal(micromark('&#9;foo'), '<p>&amp;#9;foo</p>')
     }
   )
 
@@ -185,14 +200,14 @@ test('character-reference', async function (t) {
   await t.test(
     'should “support” a longest possible hexadecimal character reference',
     async function () {
-      assert.equal(micromark('&#xff9999;'), '<p>�</p>')
+      assert.equal(micromark('&#xff9999;'), '<p>&amp;#xff9999;</p>')
     }
   )
 
   await t.test(
     'should “support” a longest possible decimal character reference',
     async function () {
-      assert.equal(micromark('&#9999999;'), '<p>�</p>')
+      assert.equal(micromark('&#9999999;'), '<p>&amp;#9999999;</p>')
     }
   )
 
